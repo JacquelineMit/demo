@@ -1,41 +1,41 @@
-from flask import Blueprint, render_template
+﻿from flask import Blueprint, redirect, render_template, request
 
-main_bp = Blueprint(
-    'main',
-    __name__,
-    url_prefix="/user"
-)
+from extensions import db
+from models import User
 
-@main_bp.route("/<int:id>") # просмотр пользователя
+
+user_bp = Blueprint("user", __name__, url_prefix="/user")
+
+
+@user_bp.route("/<int:id>")
 def view_user(id):
     user = User.query.get(id)
-    return render_template("view-user.html", user = user)
+    return render_template("view-user.html", user=user)
 
-@main_bp.route("/create") # страница создания пользователя
+
+@user_bp.route("/create")
 def create_user():
     return render_template("create-user.html")
 
 
-@main_bp.route("/create", methods=["POST"]) # редактирование пользователя
+@user_bp.route("/create", methods=["POST"])
 def create_user_post():
     name = request.form["first-name"]
-    user = User(name = name)
+    user = User(name=name)
     db.session.add(user)
     db.session.commit()
     return redirect(f"/user/{user.id}", code=302)
 
 
-@main_bp.route("/update/<int:id>") 
+@user_bp.route("/update/<int:id>")
 def update_user(id):
     user = User.query.get(id)
-    return render_template("update-user.html", user = user)
+    return render_template("update-user.html", user=user)
 
-@main_bp.route('/update/<int:id>', methods = ['POST'])
+
+@user_bp.route("/update/<int:id>", methods=["POST"])
 def update_user_post(id):
-    user = User.query.get(id)
     name = request.form["first-name"]
-    User.query.filter_by(id=id).update({
-        "name": name,
-    })
+    User.query.filter_by(id=id).update({"name": name})
     db.session.commit()
-    return redirect(f"/{id}", code=302)
+    return redirect(f"/user/{id}", code=302)

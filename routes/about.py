@@ -1,3 +1,9 @@
-@app.route("/about") # маршрут для обо мне страницы
+﻿from flask import Blueprint
+
+
+about_bp = Blueprint("about", __name__)
+
+
+@about_bp.route("/about")
 def about():
     return "Другой текст"
